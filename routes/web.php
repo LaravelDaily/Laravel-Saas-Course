@@ -12,7 +12,6 @@ use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\TwoFactor;
 use Illuminate\Support\Facades\Route;
-use Laravel\Cashier\Http\Controllers\WebhookController;
 use Laravel\Fortify\Features;
 
 Route::get('/', function () {
@@ -79,5 +78,3 @@ Route::middleware(['auth'])->group(function () {
             ->with('info', 'Checkout cancelled.');
     })->name('billing.checkout-cancel');
 });
-
-Route::post('stripe/webhook', [WebhookController::class, 'handleWebhook'])->name('cashier.webhook');
