@@ -45,7 +45,8 @@
                         @else
                             <div>
                                 <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Renews On') }}</flux:text>
-                                <flux:text>{{ $subscription->asStripeSubscription()->current_period_end ? \Carbon\Carbon::createFromTimestamp($subscription->asStripeSubscription()->current_period_end)->format('M d, Y') : 'N/A' }}</flux:text>
+{{--                                 <flux:text>{{ $subscription->asStripeSubscription()->current_period_end ? \Carbon\Carbon::createFromTimestamp($subscription->asStripeSubscription()->current_period_end)->format('M d, Y') : 'N/A' }}</flux:text>--}}
+                                <flux:text>{{ $subscription->currentPeriodEnd()?->format('M d, Y') ?? 'N/A' }}</flux:text>
                             </div>
                         @endif
 
