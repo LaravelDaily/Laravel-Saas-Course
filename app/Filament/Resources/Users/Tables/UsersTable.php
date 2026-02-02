@@ -20,7 +20,10 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', RoleEnum::SuperAdmin->value)))
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', RoleEnum::SuperAdmin->value))
+                ->with(['organization' => fn ($q) => $q->withCount('subscriptions')])
+            )
             ->columns([
                 TextColumn::make('name')
                     ->searchable()
@@ -54,11 +57,11 @@ class UsersTable
                     ->label('Verified')
                     ->boolean()
                     ->sortable(),
-                TextColumn::make('subscriptions_count')
-                    ->counts('subscriptions')
+                TextColumn::make('organization.subscriptions_count')
                     ->label('Subscriptions')
                     ->badge()
-                    ->color('info'),
+                    ->color('info')
+                    ->default(0),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -76,7 +79,7 @@ class UsersTable
                     ->native(false),
                 Filter::make('has_subscription')
                     ->label('Has Active Subscription')
-                    ->query(fn (Builder $query): Builder => $query->whereHas('subscriptions', fn (Builder $q) => $q->where('stripe_status', 'active')))
+                    ->query(fn (Builder $query): Builder => $query->whereHas('organization.subscriptions', fn (Builder $q) => $q->where('stripe_status', 'active')))
                     ->toggle(),
                 Filter::make('verified')
                     ->label('Email Verified')

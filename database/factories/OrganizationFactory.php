@@ -24,7 +24,7 @@ class OrganizationFactory extends Factory
     {
         return $this->afterCreating(function ($organization) {
             Subscription::create([
-                'user_id' => $organization->id,
+                'organization_id' => $organization->id,
                 'type' => 'default',
                 'stripe_id' => 'sub_'.fake()->uuid(),
                 'stripe_status' => 'active',
