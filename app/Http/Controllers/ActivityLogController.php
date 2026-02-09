@@ -17,6 +17,14 @@ class ActivityLogController extends Controller
 
         $activities = Activity::query()
             ->whereIn('subject_type', [Task::class, Project::class])
+            ->whereHasMorph(
+                'subject',
+                [Task::class, Project::class],
+                function ($query) use ($currentUser) {
+                    $query->withTrashed()
+                        ->where('organization_id', $currentUser->organization_id);
+                }
+            )
             ->with(['subject' => function ($query) {
                 $query->withTrashed();
             }, 'causer'])
